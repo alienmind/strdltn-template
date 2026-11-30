@@ -1,0 +1,6 @@
+# The editor's cache: sample packs, firmware, history.
+.strdltn/
+# Firmwares installed from the Library are GPL and somebody else's.
+firmware/
+# The tutorial game writes its stages here.
+tutorial/
