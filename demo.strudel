@@ -126,7 +126,7 @@ $kick: s("<~@10 Main@32 Build@8 Main@16 ~@8 Main@16 Out@10 ~@4>".pickRestart(KIC
 // Snare: backbeat only from bar 6 of the INTRO, and in the BUILD a roll that doubles every 2 bars
 const SNARE = { Intro: "<~!5 [~ sd ~ sd]!11>", Beat: "~ sd ~ sd", Roll: "<[~ sd]*2!2 sd*4!2 sd*8!2 sd*16!2>" }
 // @color amber
-$snare: s("<~@10 Intro@16 Beat@16 Roll@8 Beat@16 ~@8 Beat@16 ~@14>".pickRestart(SNARE)).bank("tr909").room(.2).hpf(BUILD_HPF).gain(SNARE_VOL)
+$snare: s("<~@10 Intro@16 Beat@16 Roll@8 Beat@16 ~@8 Beat@16 ~@14>".pickRestart(SNARE)).bank("tr909").room(.2).hpf(BUILD_HPF).hpenv(8).gain(SNARE_VOL)
 
 // 909 claps on 2 and 4 in the drops, a little to the right
 const CLAP = { Main: "~ cp ~ cp" }
