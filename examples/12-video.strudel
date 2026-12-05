@@ -231,7 +231,10 @@ $acid: n(irand(2).almostNever(x=>x.add(7)).sub(7).seg(16)).scale(SCALE)._pianoro
   // The cutoff and the resonance drift a little, slowly and at random, so the line breathes
   .s("sawtooth").lpf(perlin.slow(4).range(150, 380))
   .lpenv(arrange([26, "1"], [16, "2"], [8, "1"], [48, "3"], [8, "1"], [40, "2"], [40, "4"], [16, "2"])/*auto slider(2, 1, 4)*/)
-  .lpq(perlin.slow(8).early(3).range(10, 15)).hpf(BUILD_HPF).gain(ACID_VOL)
+  .lpq(perlin.slow(8).early(3).range(10, 15)).hpf(BUILD_HPF)
+  // An echo on a dotted eighth, low, so the line trails into the next beat
+  .delay(.2).delaytime(BEAT * .75).delayfeedback(.35)
+  .gain(ACID_VOL)
   .orbit(3)._scope()
 
 // The acid techno's rolling bass, now in F, in the ACID section: three sixteenths per beat around
@@ -252,7 +255,7 @@ $squelch: n(irand(8).sub(7).seg(16).rib(3, 1)).scale(SCALE)
   .orbit(3).gain(SQUELCH_VOL)._pianoroll()
 
 // The melodic techno's chords, in F phrygian: i VI III VII
-const MELODIC_CHORDS = "<Fm7 Dbmaj7 Ab Ebm>"
+const MELODIC_CHORDS = "<Fm7 Db^7 Ab Ebm>"
 
 // The melodic techno's bass: the root of each chord, eighths, in the MELODIC section
 // @color purple
