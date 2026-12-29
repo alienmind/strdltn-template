@@ -12,10 +12,19 @@ setcpm(137/4)
 
 // Helpers: a TR-909 drum, and a synth note whose pitch falls from f times 2^(p/12) down to f in d seconds
 const kit=x=>s(x).bank('RolandTR909')
+const perc=x=>kit(x).fmap(v=>({...v,...TUNE[v.s]}))
 const bend=(f,p,d)=>freq(f).pattack(0).penv(p).pdecay(d).psustain(0).attack(.006).release(.012)
 
 // [str]dltn: .knob(cc) on a slider lets a MIDI knob on that CC move it. Outside strdltn the line below does nothing.
 register('knob', (cc, pat) => pat)
+
+// The other 909, all but the kick: its patterns, and the pitch and length of its ghost kick and open hat
+const TUNE={bd:{speed:1.23,clip:.68},oh:{clip:1.4}}
+const DRUMS={
+ Hats:"[~ hh ~ hh]*4",
+ Groove:"[~ hh oh hh]*4",
+ Drop:"[~ hh oh hh]*4, ~ ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ bd"
+}
 
 // Eight knobs of a MIDI controller, CC 21 to 28. What demo.strudel writes as curves, LFOs and steps, the hand does here
 const CUT=slider(480,300,2000).knob(21)     // grow: low-pass
@@ -51,15 +60,13 @@ $grow: bend("[96 49.3@3]*2","[4 1.7@3]*2","[0.2 0.65@3]*2").s('sawtooth').hpf(HP
 
 // ---- HATS, bar 40 ----
 // UPPER down to .05, GROW down to .36, CUT closing to 910. At bar 56 the break gets its fill: arrange([7,a],[1,fill])
-// $hats: kit("[~ hh ~ hh]*4").gain("[0.09 0.14]*4")
-// $open: kit("[~ oh]*4").clip(.7).gain(.14)
+// $drums: perc("<Groove>".pickRestart(DRUMS)).gain("[.14 .09 .14 .14]*4")
 
 // ---- BREAKDOWN, bar 64 ----
 // bass, kick and grow out
 
 // ---- DROP, bar 72 ----
-// bass, kick and grow back, GROW at .38, CUT 990; upper out; the break plays b
-// $ghost: kit("~ ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ bd").speed(1.23).clip(.68).gain(.15)
+// bass, kick and grow back, GROW at .38, CUT 990; the drums play Drop; upper out; the break plays b
 // $fills: s("breaks125").slice(16,"~ ~ ~ 3 4 ~ ~ ~ ~ 9 10 3 4 ~ ~ ~").speed(137/125).hpf(160).gain(.14)
 // bar 92: GROW .44, upper back with UPPER at .12. Bar 96: the break plays c, CUT 1650. Bar 104: fills out.
 // Bar 108: GROW .32, CUT 730, upper out
@@ -69,10 +76,10 @@ $grow: bend("[96 49.3@3]*2","[4 1.7@3]*2","[0.2 0.65@3]*2").s('sawtooth').hpf(HP
 // $high: stack(ring,edge,glint).postgain(BELLS).orbit(3).delay(.24).delaytime(45/137).delayfeedback(.57)
 
 // ---- BREAKDOWN, bar 144 ----
-// bass, kick, ghost and open out; the break plays b, BELLS .1, GROW .35, CUT 1070. Bar 152: the break plays c, BELLS .2
+// bass and kick out; the drums play Hats; the break plays b, BELLS .1, GROW .35, CUT 1070. Bar 152: the break plays c, BELLS .2
 
 // ---- LAST DROP, bar 160 ----
-// bass, kick, ghost and open back; the break plays b, CUT 1640
+// bass and kick back; the drums play Drop; the break plays b, CUT 1640
 
 // ---- OUTRO, bar 168 ----
 // only grow at .44, BELLS at .28 and the break playing a, CUT closing to 570. Bar 176: everything out
