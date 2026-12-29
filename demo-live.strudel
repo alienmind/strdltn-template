@@ -1,0 +1,74 @@
+// @title On My Way to Hell (AlienMind remix, live)
+// @by AlienMind
+// @license CC BY-NC-SA 4.0
+// @credits Tinnitus, whose track this is
+// @details demo.strudel to play live: no arrangement, the sections are comments. Bring a part in by taking away
+// its //, take it out by putting // back, change the numbers as the notes under each section say, Ctrl+Enter
+//
+// Tempo 137 bpm at 4/4: one cycle is one bar. The bars are those of demo.strudel
+await samples('github:tidalcycles/dirt-samples')
+setcpm(137/4)
+
+// Helpers: a TR-909 drum, and a synth note whose pitch falls from f times 2^(p/12) down to f in d seconds
+const kit=x=>s(x).bank('RolandTR909')
+const bend=(f,p,d)=>freq(f).pattack(0).penv(p).pdecay(d).psustain(0).attack(.006).release(.012)
+
+// The low-pass of grow, drawn by hand: [bar, Hz] points over the 182 bars, with a slow wobble
+const air=signal(t=>{
+ const p=t%182
+ const k=[[0,480],[8,780],[14,1580],[28,1160],[32,1910],[40,910],[56,1250],[64,680],[72,990],[86,1370],[88,830],[96,1650],[108,730],[112,1050],[128,1930],[144,1070],[152,790],[160,1640],[168,1180],[176,570],[182,480]]
+ const i=k.findIndex(x=>x[0]>p)
+ const [a,b]=k[i-1],[c,d]=k[i]
+ return b+(d-b)*(p-a)/(c-a)+55*Math.sin(t*2.7)
+})
+// The high-pass of grow, one slow turn in 13 bars
+const rise=cosine.slow(13).range(196,88)
+
+// Three bells, and a break of 165 bpm cut in 16 slices, played at 137: four patterns and a fill
+const ring=bend("~ 411 ~ 402 415@2 ~ 526 ~ 411 ~ 402 415@2 ~ ~",.65,.051).s('sine').release(.115)
+const edge=freq("~@3 439 420@2 ~@3 420 ~ 439 420@2 ~@2").s('triangle').hpf(280).release(.09).gain(.48)
+const glint=freq("~@3 659 ~@3 925 ~@3 659 ~@4").s('sine').attack(.008).release(.09).gain(.32)
+const cut=x=>s("breaks165").slice(16,x).speed(137/165).hpf(135).gain(.23)
+const a=cut("~ ~ 6 ~ 4 ~ 6 ~ ~ ~ 6 11 12 ~ 14 [7 7]")
+const b=cut("2 3 6 11 4 5 6 [7 7] 2 9 10 11 12 13 14 15")
+const c=cut("2 ~ 6 3 12 [5 5] ~ 7 10 9 ~ [11 3] 4 ~ 6 15")
+const fill=cut("2 3 ~ 11 4 ~ 6 7 10 ~ 11 3 12 [4 4] [7 11] 12*4")
+
+// ---- INTRO, bar 0 ----
+// bass from gain .3, up to .6 at bar 8. grow from .12: .18 at bar 4, .3 at 8, .42 at 12
+$bass: bend("41.2*4",19.2,.26).s('sine').gain(.3).orbit(2)
+$grow: bend("[96 49.3@3]*2","[4 1.7@3]*2","[0.2 0.65@3]*2").s('sawtooth').hpf(rise).hpenv(.35).hpattack(.01).hpdecay(.16).lpf(air).lpq(sine.slow(7).range(.8,2.4)).lpenv(.52).lpattack(.035).lpdecay(.26).distort(.7).gain(.12).orbit(4)
+
+// ---- KICK, bar 14 ----
+// $kick: kit("bd*4").gain(.29).orbit(1).duckorbit(2).duckdepth(.46).duckonset(.004).duckattack(.14)
+
+// ---- BREAK, bar 32 ----
+// $upper: bend("100*2",3.3,.46).s('sawtooth').hpf(218).lpf(1250).lpq(1.7).gain(.21).orbit(4)
+// $breaks: a
+
+// ---- HATS, bar 40 ----
+// upper down to .05, grow down to .36. At bar 56 the break gets its fill: arrange([7,a],[1,fill])
+// $hats: kit("[~ hh ~ hh]*4").gain("[0.09 0.14]*4")
+// $open: kit("[~ oh]*4").clip(.7).gain(.14)
+
+// ---- BREAKDOWN, bar 64 ----
+// bass, kick and grow out
+
+// ---- DROP, bar 72 ----
+// bass, kick and grow back, grow at .38; upper out; the break plays b
+// $ghost: kit("~ ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ bd").speed(1.23).clip(.68).gain(.15)
+// $fills: s("breaks125").slice(16,"~ ~ ~ 3 4 ~ ~ ~ ~ 9 10 3 4 ~ ~ ~").speed(137/125).hpf(160).gain(.14)
+// bar 92: grow .44, upper back at .12. Bar 96: the break plays c. Bar 104: fills out. Bar 108: grow .32, upper out
+
+// ---- BELLS, bar 112 ----
+// fills back, the break plays b, grow .42. Bar 128: the break plays c, the bells .15
+// $high: stack(ring,edge,glint).postgain(.19).orbit(3).delay(.24).delaytime(45/137).delayfeedback(.57)
+
+// ---- BREAKDOWN, bar 144 ----
+// bass, kick, ghost and open out; the break plays b, the bells .1, grow .35. Bar 152: the break plays c, the bells .2
+
+// ---- LAST DROP, bar 160 ----
+// bass, kick, ghost and open back; the break plays b
+
+// ---- OUTRO, bar 168 ----
+// only grow at .44, the bells at .28 and the break playing a. Bar 176: everything out
