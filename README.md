@@ -14,7 +14,8 @@ https://strudel.cc.
 
 | Path | What |
 |---|---|
-| `demo.strudel` | A whole song, in parts and clips |
+| `demo.strudel` | A whole song, every sound moved by code: pitch and filter envelopes, LFOs, a drawn filter curve |
+| `sea-of-souls-club-mix.strudel` | The older demo, a whole song in parts and clips |
 | `examples/` | Shorter songs, each showing one feature |
 | `lib/` | Snippets known to play: drums, bass, chords, melodies, effects, functions |
 | `samples/` | Local samples, played by name with `s()` |

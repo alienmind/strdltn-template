@@ -118,7 +118,7 @@ $bass: note("<A@4 A@8 B@8>".pickRestart(BASS)).s("sawtooth")
 the song's length. The selector must be one `"<...>"`: a bare `"B".pickRestart(BASS)`
 plays only the first bar of a long clip. Settings that change by section (a filter sweep,
 an echo) are automation curves, `arrange([bars, value], ...)/*auto slider(...)*/`, in place of
-the value. `demo.strudel` is written this way. Read `.agents/skills/strudel-clips/SKILL.md`
+the value. `sea-of-souls-club-mix.strudel` is written this way. Read `.agents/skills/strudel-clips/SKILL.md`
 before writing song structure.
 
 ## Where to look

@@ -67,7 +67,7 @@ A part whose notes are made by code (`n(irand(8).seg(16))`, a `stack`, a functio
 Bring it in and out with a curve on `.mask(arrange([26, "0"], [16, "1"], ...)/*auto slider(1, 0, 1)*/)`.
 The Arrangement shows it as read-only clips.
 
-`demo.strudel` is written this way from start to end: read it as the example.
+`sea-of-souls-club-mix.strudel` is written this way from start to end: read it as the example.
 
 ## Older songs
 
