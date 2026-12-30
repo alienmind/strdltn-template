@@ -2,85 +2,93 @@
 // @by AlienMind
 // @license CC BY-NC-SA 4.0
 // @credits Tinnitus, whose track this is
-// @details demo-on-my-way-to-hell.strudel to play live: no arrangement, the sections are comments. Bring a part in
-// by taking away its //, take it out by putting // back, Ctrl+Enter. The sound moves with the eight knobs: turn them as
-// the notes under each section say
+// @details demo-on-my-way-to-hell.strudel to play live from the code: every instrument is one line, with other versions
+// of it below, switched off. Put the cursor on a line, Ctrl+/ switches it on or off, Ctrl+Enter plays the change
 //
-// Tempo 137 bpm at 4/4: one cycle is one bar. The bars are those of demo-on-my-way-to-hell.strudel
+// With two lines of one instrument on, the lower one plays. The sound moves with eight knobs, the sliders below.
+// Tempo 137 bpm at 4/4: one cycle is one bar. The order of the song is at the end
 await samples('github:tidalcycles/dirt-samples')
 setcpm(137/4)
-
-// Helpers: a TR-909 drum, and a synth note whose pitch falls from f times 2^(p/12) down to f in d seconds
-const kit=x=>s(x).bank('RolandTR909')
-const perc=x=>kit(x).fmap(v=>({...v,...TUNE[v.s]}))
-const bend=(f,p,d)=>freq(f).pattack(0).penv(p).pdecay(d).psustain(0).attack(.006).release(.012)
 
 // [str]dltn: .knob(cc) on a slider lets a MIDI knob on that CC move it. Outside strdltn the line below does nothing.
 register('knob', (cc, pat) => pat)
 
-// The other 909, all but the kick: its patterns, and the pitch and length of its ghost kick and open hat
-const TUNE={bd:{speed:1.23,clip:.68},oh:{clip:1.4}}
-const DRUMS={
- Hats:"[~ hh ~ hh]*4",
- Groove:"[~ hh oh hh]*4",
- Drop:"[~ hh oh hh]*4, ~ ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ bd"
-}
-
-// Eight knobs of a MIDI controller, CC 21 to 28. What demo-on-my-way-to-hell.strudel writes as curves,
-// LFOs and steps, the hand does here
+// Eight knobs of a MIDI controller, CC 21 to 28
 const CUT=slider(480,300,2000).knob(21)     // grow: low-pass
 const HPF=slider(140,80,200).knob(22)       // grow: high-pass
 const RES=slider(1.6,.8,2.4).knob(23)       // grow: resonance
 const DRIVE=slider(.7,0,1.5).knob(24)       // grow: distortion
-const BASS=slider(.3,0,.7).knob(25)         // bass: gain
-const GROW=slider(.12,0,.5).knob(26)        // grow: gain
-const UPPER=slider(.21,0,.3).knob(27)       // upper: gain
+const BASS=slider(.56,0,.7).knob(25)        // bass: gain
+const GROW=slider(.32,0,.5).knob(26)        // grow: gain
+const UPPER=slider(.14,0,.3).knob(27)       // upper: gain
 const BELLS=slider(.19,0,.3).knob(28)       // the bells: gain
 
-// Three bells, and a break of 165 bpm cut in 16 slices, played at 137: four patterns and a fill
-const ring=bend("~ 411 ~ 402 415@2 ~ 526 ~ 411 ~ 402 415@2 ~ ~",.65,.051).s('sine').release(.115)
-const edge=freq("~@3 439 420@2 ~@3 420 ~ 439 420@2 ~@2").s('triangle').hpf(280).release(.09).gain(.48)
-const glint=freq("~@3 659 ~@3 925 ~@3 659 ~@4").s('sine').attack(.008).release(.09).gain(.32)
-const cut=x=>s("breaks165").slice(16,x).speed(137/165).hpf(135).gain(.23)
-const a=cut("~ ~ 6 ~ 4 ~ 6 ~ ~ ~ 6 11 12 ~ 14 [7 7]")
-const b=cut("2 3 6 11 4 5 6 [7 7] 2 9 10 11 12 13 14 15")
-const c=cut("2 ~ 6 3 12 [5 5] ~ 7 10 9 ~ [11 3] 4 ~ 6 15")
-const fill=cut("2 3 ~ 11 4 ~ 6 7 10 ~ 11 3 12 [4 4] [7 11] 12*4")
+// The sounds: a TR-909 drum, a synth note that falls from f times 2^(p/12) down to f in d seconds, and what is made of them
+const kit=x=>s(x).bank('RolandTR909').orbit(1)
+const bend=(f,p,d)=>freq(f).pattack(0).penv(p).pdecay(d).psustain(0).attack(.006).release(.012)
+const kick=x=>kit(x).gain(.29).duckorbit(2).duckdepth(.46).duckonset(.004).duckattack(.14)
+const sub=f=>bend(f,19.2,.26).s('sine').orbit(2)
+const growl=f=>bend(f,"[4 1.7@3]*2","[0.2 0.65@3]*2").s('sawtooth').hpf(HPF).hpenv(.35).hpattack(.01).hpdecay(.16).lpf(CUT).lpq(RES).lpenv(.52).lpattack(.035).lpdecay(.26).distort(DRIVE).orbit(4)
+const stab=f=>bend(f,3.3,.46).s('sawtooth').hpf(218).lpf(1250).lpq(1.7).orbit(4)
+const bells=x=>x.orbit(3).delay(.24).delaytime(45/137).delayfeedback(.57)
+// Breaks of 165 and 125 bpm cut in 16 slices, played at 137
+const cut=x=>s("breaks165").slice(16,x).speed(137/165).hpf(135).gain(.23).orbit(1)
+const roll=x=>s("breaks125").slice(16,x).speed(137/125).hpf(160).gain(.14).orbit(1)
 
-// ---- INTRO, bar 0 ----
-// BASS from .3 up to .6 by bar 8. GROW from .12 up to .42 by bar 12, CUT opening to 1580 by bar 14
-$bass: bend("41.2*4",19.2,.26).s('sine').gain(BASS).orbit(2)
-$grow: bend("[96 49.3@3]*2","[4 1.7@3]*2","[0.2 0.65@3]*2").s('sawtooth').hpf(HPF).hpenv(.35).hpattack(.01).hpdecay(.16).lpf(CUT).lpq(RES).lpenv(.52).lpattack(.035).lpdecay(.26).distort(DRIVE).gain(GROW).orbit(4)
+// ==== Switch the lines below on and off ====
 
-// ---- KICK, bar 14 ----
-// $kick: kit("bd*4").gain(.29).orbit(1).duckorbit(2).duckdepth(.46).duckonset(.004).duckattack(.14)
+// ---- KICK ----
+$kick: kick("bd*4")
+// $kick: kick("bd ~ bd ~")
+// $kick: kick("<bd*4!3 [bd bd bd bd*4]>")
 
-// ---- BREAK, bar 32 ----
-// $upper: bend("100*2",3.3,.46).s('sawtooth').hpf(218).lpf(1250).lpq(1.7).gain(UPPER).orbit(4)
-// $breaks: a
+// ---- BASS ----
+$bass: sub("41.2*4").gain(BASS)
+// $bass: sub("41.2 ~ 41.2 ~").gain(BASS)
+// $bass: sub("41.2*3 [41.2 49]").gain(BASS)
 
-// ---- HATS, bar 40 ----
-// UPPER down to .05, GROW down to .36, CUT closing to 910. At bar 56 the break gets its fill: arrange([7,a],[1,fill])
-// $drums: perc("<Groove>".pickRestart(DRUMS)).gain("[.14 .09 .14 .14]*4")
+// ---- GROW ----
+$grow: growl("[96 49.3@3]*2").gain(GROW)
+// $grow: growl("[96 49.3@3] [96 58.7@3]").gain(GROW)
+// $grow: growl("[96 49.3]*4").gain(GROW)
 
-// ---- BREAKDOWN, bar 64 ----
-// bass, kick and grow out
+// ---- UPPER ----
+// $upper: stab("100*2").gain(UPPER)
+// $upper: stab("100 [150 133]").gain(UPPER)
 
-// ---- DROP, bar 72 ----
-// bass, kick and grow back, GROW at .38, CUT 990; the drums play Drop; upper out; the break plays b
-// $fills: s("breaks125").slice(16,"~ ~ ~ 3 4 ~ ~ ~ ~ 9 10 3 4 ~ ~ ~").speed(137/125).hpf(160).gain(.14)
-// bar 92: GROW .44, upper back with UPPER at .12. Bar 96: the break plays c, CUT 1650. Bar 104: fills out.
-// Bar 108: GROW .32, CUT 730, upper out
+// ---- HATS ----
+$hats: kit("[~ hh ~ hh]*4").gain("[.09 .14]*4")
+// $hats: kit("hh*16").gain("[.14 .07 .1 .07]*4")
 
-// ---- BELLS, bar 112 ----
-// fills back, the break plays b, GROW .42. Bar 128: the break plays c, BELLS .15, CUT 1930
-// $high: stack(ring,edge,glint).postgain(BELLS).orbit(3).delay(.24).delaytime(45/137).delayfeedback(.57)
+// ---- OPEN HAT ----
+// $open: kit("[~ oh]*4").clip(.7).gain(.14)
 
-// ---- BREAKDOWN, bar 144 ----
-// bass and kick out; the drums play Hats; the break plays b, BELLS .1, GROW .35, CUT 1070. Bar 152: the break plays c, BELLS .2
+// ---- GHOST KICK ----
+// $ghost: kit("~ ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ bd").speed(1.23).clip(.68).gain(.15)
 
-// ---- LAST DROP, bar 160 ----
-// bass and kick back; the drums play Drop; the break plays b, CUT 1640
+// ---- BREAK ----
+// $breaks: cut("~ ~ 6 ~ 4 ~ 6 ~ ~ ~ 6 11 12 ~ 14 [7 7]")
+// $breaks: cut("2 3 6 11 4 5 6 [7 7] 2 9 10 11 12 13 14 15")
+// $breaks: cut("2 ~ 6 3 12 [5 5] ~ 7 10 9 ~ [11 3] 4 ~ 6 15")
+// $breaks: cut("2 3 ~ 11 4 ~ 6 7 10 ~ 11 3 12 [4 4] [7 11] 12*4")
 
-// ---- OUTRO, bar 168 ----
-// only grow at .44, BELLS at .28 and the break playing a, CUT closing to 570. Bar 176: everything out
+// ---- FILLS ----
+// $fills: roll("~ ~ ~ 3 4 ~ ~ ~ ~ 9 10 3 4 ~ ~ ~")
+
+// ---- BELLS, three of them on one delay ----
+// $ring: bells(bend("~ 411 ~ 402 415@2 ~ 526 ~ 411 ~ 402 415@2 ~ ~",.65,.051).s('sine').release(.115)).gain(BELLS)
+// $edge: bells(freq("~@3 439 420@2 ~@3 420 ~ 439 420@2 ~@2").s('triangle').hpf(280).release(.09)).gain(BELLS.mul(.48))
+// $glint: bells(freq("~@3 659 ~@3 925 ~@3 659 ~@4").s('sine').attack(.008).release(.09)).gain(BELLS.mul(.32))
+
+// ==== The order of the song ====
+// Bar 0    INTRO      bass and grow alone. BASS from .3 up to .6, GROW from .12 up to .42, CUT opening to 1580
+// Bar 14   KICK       kick in
+// Bar 32   BREAK      upper and the first break in
+// Bar 40   HATS       hats and open hat in. UPPER down to .05, GROW .36, CUT closing to 910
+// Bar 64   BREAKDOWN  bass, kick and grow out
+// Bar 72   DROP       they come back, with ghost kick and fills; upper out, the second break. GROW .38, CUT 990
+// Bar 96              the third break. CUT 1650
+// Bar 112  BELLS      ring, edge and glint in, the second break. GROW .42
+// Bar 144  BREAKDOWN  bass, kick, open hat and ghost kick out. BELLS .1, GROW .35, CUT 1070
+// Bar 160  LAST DROP  everything back but upper. CUT 1640
+// Bar 168  OUTRO      only grow, the bells and the first break. BELLS .28, GROW .44, CUT closing to 570
