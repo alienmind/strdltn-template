@@ -2,11 +2,11 @@
 // @by AlienMind
 // @license CC BY-NC-SA 4.0
 // @credits Tinnitus, whose track this is
-// @details demo.strudel to play live: no arrangement, the sections are comments. Bring a part in by taking away
-// its //, take it out by putting // back, Ctrl+Enter. The sound moves with the eight knobs: turn them as the notes
-// under each section say
+// @details demo-on-my-way-to-hell.strudel to play live: no arrangement, the sections are comments. Bring a part in
+// by taking away its //, take it out by putting // back, Ctrl+Enter. The sound moves with the eight knobs: turn them as
+// the notes under each section say
 //
-// Tempo 137 bpm at 4/4: one cycle is one bar. The bars are those of demo.strudel
+// Tempo 137 bpm at 4/4: one cycle is one bar. The bars are those of demo-on-my-way-to-hell.strudel
 await samples('github:tidalcycles/dirt-samples')
 setcpm(137/4)
 
@@ -26,7 +26,8 @@ const DRUMS={
  Drop:"[~ hh oh hh]*4, ~ ~ ~ bd ~ ~ ~ ~ ~ ~ bd ~ ~ ~ ~ bd"
 }
 
-// Eight knobs of a MIDI controller, CC 21 to 28. What demo.strudel writes as curves, LFOs and steps, the hand does here
+// Eight knobs of a MIDI controller, CC 21 to 28. What demo-on-my-way-to-hell.strudel writes as curves,
+// LFOs and steps, the hand does here
 const CUT=slider(480,300,2000).knob(21)     // grow: low-pass
 const HPF=slider(140,80,200).knob(22)       // grow: high-pass
 const RES=slider(1.6,.8,2.4).knob(23)       // grow: resonance
