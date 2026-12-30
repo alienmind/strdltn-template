@@ -7,6 +7,10 @@
 //
 // With two lines of one instrument on, the lower one plays. The sound moves with eight knobs, the sliders below.
 // Tempo 137 bpm at 4/4: one cycle is one bar. The order of the song is at the end
+//
+// The plugin on the master: DAWCamWeb films the jam. Install it once from the Library, Plugins > WebCLAP. Without it, or
+// outside strdltn, the song plays the same. " off" at the end of the line leaves it out
+// @master 1 wclap "DAWCamWeb" id=eu.alienmind.dawcamweb
 await samples('github:tidalcycles/dirt-samples')
 setcpm(137/4)
 
